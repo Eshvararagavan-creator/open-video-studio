@@ -24,6 +24,9 @@ create table if not exists public.projects (
   aspect_ratio text not null default '16:9' check (aspect_ratio in ('16:9','9:16','1:1')),
   target_duration_seconds integer not null default 300 check (target_duration_seconds between 1 and 21600),
   voice_provider text not null default 'sarvam' check (voice_provider in ('sarvam','elevenlabs')),
+  reference_video_path text,
+  reference_frame_paths text[] not null default '{}',
+  reference_prompt text,
   status text not null default 'draft' check (status in ('draft','queued','planning','generating','rendering','completed','failed','cancelled')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -230,8 +233,9 @@ grant select, insert, update, delete on public.profiles, public.projects, public
 grant usage, select on sequence public.admin_audit_logs_id_seq to authenticated;
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values ('studio-media', 'studio-media', false, 2147483648, array['video/mp4','video/webm','audio/mpeg','audio/wav','image/png','image/jpeg','image/webp'])
+values ('studio-media', 'studio-media', false, 2147483648, array['video/mp4','video/webm','video/quicktime','video/x-matroska','video/x-msvideo','video/mpeg','video/3gpp','audio/mpeg','audio/wav','image/png','image/jpeg','image/webp'])
 on conflict (id) do nothing;
+update storage.buckets set allowed_mime_types = array['video/mp4','video/webm','video/quicktime','video/x-matroska','video/x-msvideo','video/mpeg','video/3gpp','audio/mpeg','audio/wav','image/png','image/jpeg','image/webp'] where id = 'studio-media';
 
 drop policy if exists "Users upload own studio media" on storage.objects;
 create policy "Users upload own studio media" on storage.objects
