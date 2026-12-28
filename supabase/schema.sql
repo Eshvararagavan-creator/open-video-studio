@@ -37,6 +37,8 @@ create table if not exists public.project_scenes (
   duration_seconds numeric,
   status text not null default 'planned',
   asset_path text,
+  audio_path text,
+  video_path text,
   created_at timestamptz not null default now(),
   unique(project_id, scene_number)
 );
@@ -44,6 +46,7 @@ create table if not exists public.project_scenes (
 create table if not exists public.video_jobs (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
+  scene_id uuid references public.project_scenes(id) on delete cascade,
   owner_id uuid not null references auth.users(id) on delete cascade,
   provider text,
   provider_job_id text,
@@ -74,7 +77,8 @@ create table if not exists public.admin_audit_logs (
 create index if not exists projects_owner_created_idx on public.projects(owner_id, created_at desc);
 create index if not exists project_scenes_project_scene_idx on public.project_scenes(project_id, scene_number);
 create index if not exists video_jobs_owner_created_idx on public.video_jobs(owner_id, created_at desc);
-create index if not exists video_jobs_project_idx on public.video_jobs(project_id);\ncreate index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);
+create index if not exists video_jobs_project_idx on public.video_jobs(project_id);
+create index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);\ncreate index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);
 create index if not exists admin_audit_logs_actor_idx on public.admin_audit_logs(actor_id);
 create index if not exists admin_audit_created_idx on public.admin_audit_logs(created_at desc);
 create index if not exists platform_settings_updated_by_idx on public.platform_settings(updated_by);
@@ -179,6 +183,12 @@ using (exists (select 1 from public.projects p where p.id = project_scenes.proje
 drop policy if exists "Users read their own video jobs" on public.video_jobs;
 create policy "Users read their own video jobs" on public.video_jobs
 for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists "Users create their own video jobs" on public.video_jobs;
+create policy "Users create their own video jobs" on public.video_jobs
+for insert to authenticated with check ((select auth.uid()) = owner_id and exists (select 1 from public.projects p where p.id = video_jobs.project_id and p.owner_id = (select auth.uid())));
+drop policy if exists "Users update their own video jobs" on public.video_jobs;
+create policy "Users update their own video jobs" on public.video_jobs
+for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id and exists (select 1 from public.projects p where p.id = video_jobs.project_id and p.owner_id = (select auth.uid())));
 
 drop policy if exists "Admins read platform settings" on public.platform_settings;
 create policy "Admins read platform settings" on public.platform_settings
