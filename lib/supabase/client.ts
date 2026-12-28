@@ -1,0 +1,1 @@
+import { createBrowserClient } from "@supabase/ssr";\nexport function createClient() {\n const url=process.env.NEXT_PUBLIC_SUPABASE_URL; const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;\n if(!url||!key) throw new Error("Supabase environment variables are missing.");\n return createBrowserClient(url,key);\n}
