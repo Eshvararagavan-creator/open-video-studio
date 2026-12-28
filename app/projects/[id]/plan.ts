@@ -8,7 +8,7 @@ type ScenePlan = { scenes: Scene[] };
 
 function fallbackPlan(prompt: string, total: number): Scene[] {
   const chunks = prompt.split(/[.!?\n]+/).map(x => x.trim()).filter(Boolean);
-  const count = Math.max(3, Math.min(24, Math.ceil(total / 25)));
+  const count = Math.max(3, Math.min(120, Math.ceil(total / 30)));
   const beats = ["Opening hook", "Context and setup", "The central moment", "Rising tension", "Key reveal or explanation", "Resolution and closing"];
   return Array.from({ length: count }, (_, i) => {
     const seed = chunks[i % Math.max(chunks.length, 1)] || prompt;
@@ -49,9 +49,9 @@ async function createWithOpenAI(prompt: string, duration: number, language: stri
     body: JSON.stringify({
       model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
       instructions: "You are an expert video showrunner. Create a production-ready scene breakdown. Respect the requested language. Narration should sound natural when spoken aloud. Visual prompts should be concrete, cinematic, safe, and maintain continuity. Do not claim to diagnose real people or fabricate facts.",
-      input: "Language: " + language + "\nTarget duration seconds: " + duration + "\nCreate 3 to 24 scenes with durations adding up to approximately the target.\nVideo brief:\n" + prompt,
+      input: "Language: " + language + "\nTarget duration seconds: " + duration + "\nCreate 3 to 120 scenes with durations adding up to approximately the target. Use about 30 seconds per scene so each scene can be generated as a short video clip.\nVideo brief:\n" + prompt,
       text: { format: { type: "json_schema", name: "video_scene_plan", strict: true, schema } },
-      max_output_tokens: 12000
+      max_output_tokens: 20000
     }),
     signal: AbortSignal.timeout(90000)
   });
@@ -59,7 +59,7 @@ async function createWithOpenAI(prompt: string, duration: number, language: stri
   const data = await response.json() as { output_text?: string };
   if (!data.output_text) throw new Error("AI provider returned no scene plan.");
   const parsed = JSON.parse(data.output_text) as ScenePlan;
-  if (!Array.isArray(parsed.scenes) || parsed.scenes.length < 1 || parsed.scenes.length > 24) throw new Error("AI returned an invalid scene list.");
+  if (!Array.isArray(parsed.scenes) || parsed.scenes.length < 1 || parsed.scenes.length > 120) throw new Error("AI returned an invalid scene list.");
   return parsed;
 }
 
