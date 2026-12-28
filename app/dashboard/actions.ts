@@ -26,6 +26,6 @@ export async function createProject(formData: FormData) {
     target_duration_seconds
   }).select("id").single();
   if (error || !data) redirect("/dashboard?error=" + encodeURIComponent(error?.message || "Could not create project"));
-  redirect("/projects/" + data.id);
+  redirect("/projects/" + data.id + "?auto=1");
 }
 export async function signOut(){const supabase=await createClient();await supabase.auth.signOut({scope:"local"});redirect("/");}

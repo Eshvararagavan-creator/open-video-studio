@@ -92,5 +92,5 @@ export async function generatePlan(formData: FormData) {
   const { error } = await supabase.from("project_scenes").insert(scenes.map(scene => ({ ...scene, project_id: id, status: "planned" })));
   if (error) redirect("/projects/" + id + "?error=" + encodeURIComponent(error.message));
   await supabase.from("projects").update({ status: "planning", updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", user.id);
-  redirect("/projects/" + id + "?message=Scene%20plan%20created");
+  redirect("/projects/" + id + "?message=Scene%20plan%20created&auto=1");
 }
