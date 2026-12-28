@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function VideoButton({ projectId, sceneId, durationSeconds }: { projectId: string; sceneId: string; durationSeconds: number | null }) {
   const [busy, setBusy] = useState(false);
@@ -10,6 +10,7 @@ export default function VideoButton({ projectId, sceneId, durationSeconds }: { p
   const [videoUrl, setVideoUrl] = useState("");
   const duration = Math.max(3, Math.min(45, Math.round(durationSeconds || 5)));
   const estimated = (duration * 0.066).toFixed(2);
+  useEffect(() => { let active = true; fetch("/api/projects/" + projectId + "/scenes/" + sceneId + "/video", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (!active || !d) return; if (d.jobId) setJobId(d.jobId); if (d.status) setStatus(d.status); if (d.videoUrl) setVideoUrl(d.videoUrl); }).catch(() => {}); return () => { active = false; }; }, [projectId, sceneId]);
 
   async function start() {
     if (!window.confirm("Generate a " + duration + " second 480p draft? Estimated model charge: $" + estimated + " USD. Actual charges may vary. Continue?")) return;
