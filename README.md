@@ -10,7 +10,7 @@ Open-source creator workspace for planning, producing and assembling AI-assisted
 ## Local setup
 1. Install Node.js 22 or later.
 2. Copy `.env.example` to `.env.local`.
-3. Add the Supabase Project URL and publishable key.
+3. Add the Supabase Project URL, publishable key, and site URL (the deployed app URL; use `http://localhost:3000` locally).
 4. Run `npm install` and `npm run dev`.
 
 ## Provider configuration
