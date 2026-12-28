@@ -23,9 +23,23 @@ create table if not exists public.projects (
   language_code text not null default 'ta-IN',
   aspect_ratio text not null default '16:9' check (aspect_ratio in ('16:9','9:16','1:1')),
   target_duration_seconds integer not null default 300 check (target_duration_seconds between 1 and 21600),
+  voice_provider text not null default 'sarvam' check (voice_provider in ('sarvam','elevenlabs')),
   status text not null default 'draft' check (status in ('draft','queued','planning','generating','rendering','completed','failed','cancelled')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+alter table public.projects add column if not exists voice_provider text not null default 'sarvam';
+
+create table if not exists public.provider_connections (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null check (provider in ('sarvam','elevenlabs')),
+  encrypted_api_key text not null,
+  voice_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(owner_id, provider)
 );
 
 create table if not exists public.project_scenes (
@@ -78,7 +92,7 @@ create index if not exists projects_owner_created_idx on public.projects(owner_i
 create index if not exists project_scenes_project_scene_idx on public.project_scenes(project_id, scene_number);
 create index if not exists video_jobs_owner_created_idx on public.video_jobs(owner_id, created_at desc);
 create index if not exists video_jobs_project_idx on public.video_jobs(project_id);
-create index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);\ncreate index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);
+create index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);
 create index if not exists admin_audit_logs_actor_idx on public.admin_audit_logs(actor_id);
 create index if not exists admin_audit_created_idx on public.admin_audit_logs(created_at desc);
 create index if not exists platform_settings_updated_by_idx on public.platform_settings(updated_by);
@@ -127,13 +141,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
       and p.role = 'super_admin'::public.app_role
   );
-$;
+$$;
 revoke all on function private.is_platform_super_admin() from public;
 grant execute on function private.is_platform_super_admin() to authenticated;
 
@@ -143,6 +157,7 @@ alter table public.project_scenes enable row level security;
 alter table public.video_jobs enable row level security;
 alter table public.platform_settings enable row level security;
 alter table public.admin_audit_logs enable row level security;
+alter table public.provider_connections enable row level security;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile" on public.profiles
@@ -180,6 +195,12 @@ create policy "Owners delete scenes" on public.project_scenes
 for delete to authenticated
 using (exists (select 1 from public.projects p where p.id = project_scenes.project_id and p.owner_id = (select auth.uid())));
 
+drop policy if exists "Users manage own provider connections" on public.provider_connections;
+create policy "Users manage own provider connections" on public.provider_connections
+for all to authenticated
+using ((select auth.uid()) = owner_id)
+with check ((select auth.uid()) = owner_id);
+
 drop policy if exists "Users read their own video jobs" on public.video_jobs;
 create policy "Users read their own video jobs" on public.video_jobs
 for select to authenticated using ((select auth.uid()) = owner_id);
@@ -205,7 +226,7 @@ drop policy if exists "Admins insert audit logs" on public.admin_audit_logs;
 create policy "Admins insert audit logs" on public.admin_audit_logs
 for insert to authenticated with check ((select private.is_platform_admin()) and actor_id = (select auth.uid()));
 
-grant select, insert, update, delete on public.profiles, public.projects, public.project_scenes, public.video_jobs, public.platform_settings, public.admin_audit_logs to authenticated;
+grant select, insert, update, delete on public.profiles, public.projects, public.project_scenes, public.video_jobs, public.platform_settings, public.admin_audit_logs, public.provider_connections to authenticated;
 grant usage, select on sequence public.admin_audit_logs_id_seq to authenticated;
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)

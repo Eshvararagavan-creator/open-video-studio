@@ -14,6 +14,7 @@ export async function createProject(formData: FormData) {
   const prompt = extraScript ? idea + "\n\nAdditional script and narration guidance:\n" + extraScript : idea;
   const language_code = String(formData.get("language_code") || "ta-IN");
   const aspect_ratio = String(formData.get("aspect_ratio") || "16:9");
+  const voice_provider = ["sarvam", "elevenlabs"].includes(String(formData.get("voice_provider"))) ? String(formData.get("voice_provider")) : "sarvam";
   const durationMinutes = Number(formData.get("duration") || 5);
   const target_duration_seconds = Math.max(60, Math.min(21600, Math.round((Number.isFinite(durationMinutes) ? durationMinutes : 5) * 60)));
 
@@ -23,6 +24,7 @@ export async function createProject(formData: FormData) {
     prompt,
     language_code,
     aspect_ratio,
+    voice_provider,
     target_duration_seconds
   }).select("id").single();
   if (error || !data) redirect("/dashboard?error=" + encodeURIComponent(error?.message || "Could not create project"));
