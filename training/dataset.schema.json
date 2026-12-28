@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Video Studio training example",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "task", "source_language", "target_language", "input", "output", "license", "split"],
+  "properties": {
+    "id": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "task": { "type": "string", "enum": ["tamil_localization", "script_rewrite", "scene_plan", "subtitle_rewrite", "pronunciation", "safety_review"] },
+    "source_language": { "type": "string", "minLength": 2, "maxLength": 20 },
+    "target_language": { "type": "string", "minLength": 2, "maxLength": 20 },
+    "input": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "output": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "style": { "type": "string", "maxLength": 120 },
+    "source_url": { "type": "string", "format": "uri", "maxLength": 2000 },
+    "license": { "type": "string", "enum": ["public_domain", "cc0", "cc_by", "cc_by_sa", "licensed_commercial", "owned", "user_consented", "synthetic_reviewed"] },
+    "rights_holder": { "type": "string", "maxLength": 300 },
+    "consent_reference": { "type": "string", "maxLength": 500 },
+    "split": { "type": "string", "enum": ["train", "validation", "test"] },
+    "reviewed_by": { "type": "string", "maxLength": 300 },
+    "review_notes": { "type": "string", "maxLength": 2000 }
+  }
+}
