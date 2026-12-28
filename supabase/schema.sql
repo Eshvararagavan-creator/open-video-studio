@@ -74,7 +74,7 @@ create table if not exists public.admin_audit_logs (
 create index if not exists projects_owner_created_idx on public.projects(owner_id, created_at desc);
 create index if not exists project_scenes_project_scene_idx on public.project_scenes(project_id, scene_number);
 create index if not exists video_jobs_owner_created_idx on public.video_jobs(owner_id, created_at desc);
-create index if not exists video_jobs_project_idx on public.video_jobs(project_id);
+create index if not exists video_jobs_project_idx on public.video_jobs(project_id);\ncreate index if not exists video_jobs_scene_idx on public.video_jobs(scene_id);
 create index if not exists admin_audit_logs_actor_idx on public.admin_audit_logs(actor_id);
 create index if not exists admin_audit_created_idx on public.admin_audit_logs(created_at desc);
 create index if not exists platform_settings_updated_by_idx on public.platform_settings(updated_by);
