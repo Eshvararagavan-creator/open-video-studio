@@ -117,6 +117,22 @@ $$;
 revoke all on function private.is_platform_admin() from public;
 grant execute on function private.is_platform_admin() to authenticated;
 
+create or replace function private.is_platform_super_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'super_admin'::public.app_role
+  );
+$;
+revoke all on function private.is_platform_super_admin() from public;
+grant execute on function private.is_platform_super_admin() to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.projects enable row level security;
 alter table public.project_scenes enable row level security;
@@ -130,6 +146,11 @@ for select to authenticated using ((select auth.uid()) = id);
 drop policy if exists "Admins read profiles" on public.profiles;
 create policy "Admins read profiles" on public.profiles
 for select to authenticated using ((select private.is_platform_admin()));
+drop policy if exists "Super admins update user roles" on public.profiles;
+create policy "Super admins update user roles" on public.profiles
+for update to authenticated
+using ((select private.is_platform_super_admin()) and id <> (select auth.uid()))
+with check ((select private.is_platform_super_admin()) and id <> (select auth.uid()) and role in ('user'::public.app_role, 'admin'::public.app_role));
 
 drop policy if exists "Users manage their own projects" on public.projects;
 create policy "Users manage their own projects" on public.projects
@@ -172,7 +193,7 @@ create policy "Admins read audit logs" on public.admin_audit_logs
 for select to authenticated using ((select private.is_platform_admin()));
 drop policy if exists "Admins insert audit logs" on public.admin_audit_logs;
 create policy "Admins insert audit logs" on public.admin_audit_logs
-for insert to authenticated with check ((select private.is_platform_admin()));
+for insert to authenticated with check ((select private.is_platform_admin()) and actor_id = (select auth.uid()));
 
 grant select, insert, update, delete on public.profiles, public.projects, public.project_scenes, public.video_jobs, public.platform_settings, public.admin_audit_logs to authenticated;
 grant usage, select on sequence public.admin_audit_logs_id_seq to authenticated;
