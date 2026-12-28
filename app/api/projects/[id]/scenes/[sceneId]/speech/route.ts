@@ -60,7 +60,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   const audio = Buffer.concat(audioParts);
   const { error: uploadError } = await supabase.storage.from("studio-media").upload(path, audio, { contentType: "audio/mpeg", upsert: false });
   if (uploadError) return NextResponse.json({ error: "Could not save generated audio: " + uploadError.message }, { status: 500 });
-  const { error: updateError } = await supabase.from("project_scenes").update({ asset_path: path }).eq("id", sceneId).eq("project_id", id);
+  const { error: updateError } = await supabase.from("project_scenes").update({ audio_path: path }).eq("id", sceneId).eq("project_id", id);
   if (updateError) return NextResponse.json({ error: "Audio saved, but scene metadata could not be updated." }, { status: 500 });
   const { data: signed } = await supabase.storage.from("studio-media").createSignedUrl(path, 3600);
   if (!signed?.signedUrl) return NextResponse.json({ error: "Audio saved, but a playback URL could not be created." }, { status: 500 });
