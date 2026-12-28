@@ -14,7 +14,7 @@ Open-source creator workspace for planning, producing and assembling AI-assisted
 4. Run `npm install` and `npm run dev`.
 
 ## Provider configuration
-- `SARVAM_API_KEY`: Tamil/Indian-language narration (TTS adapter still needs implementation and provider validation).
+- `SARVAM_API_KEY`: Tamil/Indian-language narration (scene-level TTS route is implemented using Sarvam REST API).\n- `SARVAM_TTS_MODEL`: defaults to `bulbul:v3`; `SARVAM_TAMIL_SPEAKER`: defaults to `ratan`. Verify voice suitability in the Sarvam voice studio before production.
 - `FAL_KEY`: video provider access (provider adapter still needs implementation and testing).
 - `OPENAI_API_KEY`: optional advanced script planning.
 - `RENDER_WORKER_URL` and `RENDER_WORKER_TOKEN`: private FFmpeg worker.
