@@ -8,3 +8,5 @@ build
 *.log
 worker/.venv
 worker/__pycache__
+__pycache__
+*.pyc
