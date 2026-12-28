@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SpeechButton({ projectId, sceneId }: { projectId: string; sceneId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
+  useEffect(() => { let active = true; fetch("/api/projects/" + projectId + "/scenes/" + sceneId + "/speech").then(r => r.ok ? r.json() : null).then(d => { if (active && d?.audioUrl) setAudioUrl(d.audioUrl); }).catch(() => {}); return () => { active = false; }; }, [projectId, sceneId]);
   async function generate() {
     setBusy(true); setError(""); setAudioUrl("");
     try {
