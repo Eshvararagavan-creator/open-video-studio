@@ -16,6 +16,19 @@ function splitText(text: string, limit = 2300): string[] {
   return chunks;
 }
 
+export async function GET(_request: Request, context: { params: Promise<{ id: string; sceneId: string }> }) {
+  const { id, sceneId } = await context.params;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: project } = await supabase.from("projects").select("id").eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  const { data: scene } = await supabase.from("project_scenes").select("audio_path").eq("id", sceneId).eq("project_id", id).maybeSingle();
+  if (!scene?.audio_path) return NextResponse.json({ audioUrl: null });
+  const { data: signed } = await supabase.storage.from("studio-media").createSignedUrl(scene.audio_path, 3600);
+  return NextResponse.json({ audioUrl: signed?.signedUrl || null });
+}
+
 export async function POST(_request: Request, context: { params: Promise<{ id: string; sceneId: string }> }) {
   const { id, sceneId } = await context.params;
   const supabase = await createClient();
