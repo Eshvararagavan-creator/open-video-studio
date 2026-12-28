@@ -67,10 +67,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 export async function GET(request: Request, context: { params: Promise<{ id: string; sceneId: string }> }) {
   const { id, sceneId } = await context.params;
   const jobId = new URL(request.url).searchParams.get("jobId");
-  if (!jobId) return NextResponse.json({ error: "Job ID is required." }, { status: 400 });
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: project } = await supabase.from("projects").select("id").eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  if (!jobId) {
+    const { data: scene } = await supabase.from("project_scenes").select("video_path").eq("id", sceneId).eq("project_id", id).maybeSingle();
+    if (scene?.video_path) {
+      const { data: signed } = await supabase.storage.from("studio-media").createSignedUrl(scene.video_path, 3600);
+      if (signed?.signedUrl) return NextResponse.json({ status: "completed", videoUrl: signed.signedUrl });
+    }
+    const { data: latest } = await supabase.from("video_jobs").select("id,stage").eq("project_id", id).eq("scene_id", sceneId).eq("owner_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return NextResponse.json({ status: latest?.stage || "idle", jobId: latest?.id || null });
+  }
   const { data: job } = await supabase.from("video_jobs").select("*").eq("id", jobId).eq("project_id", id).eq("scene_id", sceneId).eq("owner_id", user.id).maybeSingle();
   if (!job?.provider_job_id) return NextResponse.json({ error: "Video job not found." }, { status: 404 });
   if (job.stage === "completed" && job.error_code === null) {
