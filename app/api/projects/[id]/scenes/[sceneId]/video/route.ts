@@ -23,6 +23,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const resolution = body.resolution === "1080p" ? "1080p" : "480p";
   const duration = Math.max(3, Math.min(45, Math.round(Number(scene.duration_seconds) || 5)));
   const estimatedUsd = duration * (resolution === "480p" ? 0.066 : 0.246);
+  const { data: activeJob } = await supabase.from("video_jobs").select("id").eq("scene_id", sceneId).eq("owner_id", user.id).in("stage", ["submitting", "queued", "generating"]).limit(1).maybeSingle();
+  if (activeJob) return NextResponse.json({ error: "A video job is already active for this scene. Check its status before starting another." }, { status: 409 });
 
   const { data: job, error: insertError } = await supabase.from("video_jobs").insert({
     project_id: id, scene_id: sceneId, owner_id: user.id,
