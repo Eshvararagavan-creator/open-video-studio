@@ -7,7 +7,8 @@ import { SubmitButton } from "@/app/components/submit-button";
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const supabase = await createClient();
-  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const { data: verified, error: claimsError } = await supabase.auth.getClaims();
+  const claims = verified?.claims;
   const userId = typeof claims?.sub === "string" ? claims.sub : null;
   if (claimsError || !userId) redirect("/login");
 
