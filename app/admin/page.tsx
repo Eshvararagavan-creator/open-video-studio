@@ -7,7 +7,8 @@ import { SubmitButton } from "@/app/components/submit-button";
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string; message?: string }> }) {
   const notice = await searchParams;
   const supabase = await createClient();
-  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const { data: verified, error: claimsError } = await supabase.auth.getClaims();
+  const claims = verified?.claims;
   const userId = typeof claims?.sub === "string" ? claims.sub : null;
   if (claimsError || !userId) redirect("/login");
 
