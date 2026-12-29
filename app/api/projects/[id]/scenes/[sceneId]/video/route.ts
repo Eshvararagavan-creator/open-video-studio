@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 
 const TEXT_MODEL = "kling/v4.5-preview/text-to-video";
 const REFERENCE_MODEL = "kling/v4.5-preview/reference-to-video";
-const TEXT_QUEUE = "kling/v4.5-preview";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string; sceneId: string }> }) {
   const { id, sceneId } = await context.params;
@@ -87,7 +86,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const apiKey = process.env.FAL_KEY;
   if (!apiKey) return NextResponse.json({ error: "Video provider is not configured." }, { status: 503 });
   const model = typeof job.provider === "string" && job.provider.startsWith("fal:") ? job.provider.slice(4) : TEXT_MODEL;
-  const queueEndpoint = model === TEXT_MODEL ? TEXT_QUEUE : model;
+  const queueEndpoint = model;
   const headers = { "Authorization": "Key " + apiKey };
   const statusResponse = await fetch("https://queue.fal.run/" + queueEndpoint + "/requests/" + encodeURIComponent(job.provider_job_id) + "/status", { headers, signal: AbortSignal.timeout(30000), cache: "no-store" });
   if (!statusResponse.ok) return NextResponse.json({ error: "Could not check provider status." }, { status: 502 });
