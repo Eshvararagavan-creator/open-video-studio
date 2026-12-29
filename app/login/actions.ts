@@ -40,7 +40,7 @@ export async function sendOtp(formData: FormData) {
 export async function verifyOtp(formData: FormData) {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const token = String(formData.get("token") || "").trim();
-  if (!email || !/^\\d{6}$/.test(token)) {
+  if (!email || !/^\d{6}$/.test(token)) {
     redirect("/login?error=Enter%20the%206-digit%20verification%20code&otp=1&email=" + encodeURIComponent(email));
   }
 
