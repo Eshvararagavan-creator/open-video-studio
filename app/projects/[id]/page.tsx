@@ -18,7 +18,11 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   if (!project) notFound();
   const { data: scenes } = await supabase.from("project_scenes").select("*").eq("project_id", id).order("scene_number");
   const auto = q.auto === "1";
-  const sceneList = (scenes || []).map((scene) => ({ id: scene.id, scene_number: scene.scene_number }));
+  const sceneList = (scenes || []).map((scene) => ({
+    id: scene.id,
+    scene_number: scene.scene_number,
+    duration_seconds: scene.duration_seconds
+  }));
 
   return <main className="shell">
     <nav className="nav"><Link className="brand" href="/dashboard"><span className="brandmark">OV</span> Open Video Studio</Link><Link href="/dashboard">← All projects</Link></nav>
