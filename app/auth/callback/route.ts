@@ -1,2 +1,28 @@
-import {NextResponse} from "next/server";import {createClient} from "@/lib/supabase/server";
-export async function GET(request:Request){const {searchParams,origin}=new URL(request.url);const code=searchParams.get("code");if(code){const supabase=await createClient();const {error}=await supabase.auth.exchangeCodeForSession(code);if(!error)return NextResponse.redirect(new URL("/dashboard",origin));}return NextResponse.redirect(new URL("/login?error=Email%20confirmation%20failed",origin));}
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
+import type { EmailOtpType } from "@supabase/supabase-js";
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const siteUrl = getSiteUrl();
+  const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") as EmailOtpType | null;
+
+  const supabase = await createClient();
+
+  // Flow 1: PKCE code (confirmation links from signUp)
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL("/dashboard", siteUrl));
+  }
+
+  // Flow 2: token_hash link (default Supabase email templates, OTP emails)
+  if (tokenHash && type) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (!error) return NextResponse.redirect(new URL("/dashboard", siteUrl));
+  }
+
+  return NextResponse.redirect(new URL("/login?error=Email%20confirmation%20failed%20or%20expired.%20Please%20sign%20in%20again.", siteUrl));
+}

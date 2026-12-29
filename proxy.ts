@@ -1,8 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Paths that never need a session refresh. Skipping the Supabase auth call
+// on these makes the homepage and auth pages respond faster at scale.
+const PUBLIC_PATHS = new Set(["/", "/login", "/signup", "/auth/callback"]);
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const pathname = request.nextUrl.pathname;
+  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api/health")) return response;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;

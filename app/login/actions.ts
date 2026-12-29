@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthCallbackUrl } from "@/lib/site-url";
 
 async function redirectForCurrentUser() {
   const supabase = await createClient();
@@ -31,7 +32,7 @@ export async function sendOtp(formData: FormData) {
     email,
     options: {
       shouldCreateUser: false,
-      emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL + "/auth/callback" : undefined
+      emailRedirectTo: getAuthCallbackUrl()
     }
   });
   if (error) redirect("/login?error=Could%20not%20send%20the%20verification%20code");

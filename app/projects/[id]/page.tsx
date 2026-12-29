@@ -6,6 +6,7 @@ import AutoPlanStarter from "./auto-plan-starter";
 import AutoProduction from "./auto-production";
 import SpeechButton from "./speech-button";
 import VideoButton from "./video-button";
+import { SubmitButton } from "@/app/components/submit-button";
 
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string; error?: string; auto?: string }> }) {
   const { id } = await params;
@@ -26,7 +27,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     {q.error && <p className="error">{q.error}</p>}
     {auto && !scenes?.length && <AutoPlanStarter projectId={id} generatePlan={generatePlan} />}
     {auto && !!scenes?.length && <AutoProduction projectId={id} scenes={sceneList} />}
-    <section className="panel"><div className="row"><div><h2>AI Director</h2><p className="muted">Create a structured script and scene plan from your idea.</p></div><form action={generatePlan}><input type="hidden" name="projectId" value={id}/><button className="btn primary" type="submit">Generate production plan ✦</button></form></div><p className="muted">{project.prompt}</p></section>
+    <section className="panel"><div className="row"><div><h2>AI Director</h2><p className="muted">Create a structured script and scene plan from your idea.</p></div><form action={generatePlan}><input type="hidden" name="projectId" value={id}/><SubmitButton pendingText="Generating plan…">Generate production plan ✦</SubmitButton></form></div><p className="muted">{project.prompt}</p></section>
     <h2 className="section-title">Scene timeline ({scenes?.length || 0})</h2>
     {scenes?.length ? <div className="grid">{scenes.map(s => <article className="project" key={s.id}><div className="row"><span className="tag">Scene {s.scene_number}</span><small>{s.duration_seconds || 0}s</small></div><div><h3>{s.narration_text || "Narration pending"}</h3><p className="muted">{s.visual_prompt || "Visual prompt pending"}</p><SpeechButton projectId={id} sceneId={s.id}/><VideoButton projectId={id} sceneId={s.id} durationSeconds={s.duration_seconds}/></div></article>)}</div> : <div className="empty"><h3>Preparing your production</h3><p>The AI Director will create the scene breakdown automatically.</p></div>}
     <h2 className="section-title">Production stages</h2><div className="grid"><div className="feature"><span className="tag">Automatic</span><h3>Script & storyboard</h3><p className="muted">Created from your prompt and additional script.</p></div><div className="feature"><span className="tag">Automatic</span><h3>Video and Tamil audio</h3><p className="muted">Generated scene by scene for review.</p></div><div className="feature"><span className="tag">After confirmation</span><h3>Final assembly</h3><p className="muted">The approved files will be combined into one final video.</p></div></div>
